@@ -10,10 +10,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-body: #050505;
-            --surface-1: rgba(255, 255, 255, 0.03);
+            --bg-body: #000000;
+            --surface-1: rgba(255, 255, 255, 0.05);
             --surface-2: rgba(255, 255, 255, 0.07);
-            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-subtle: rgba(255, 255, 255, 0.15);
             --text-primary: #ffffff;
             --text-secondary: #a1a1aa;
             --accent: #ffffff;
@@ -21,33 +21,30 @@
 
         body {
             background-color: var(--bg-body);
-            background-image: radial-gradient(circle at top right, #1a1a1a 0%, transparent 40%);
             color: var(--text-primary);
             font-family: 'Inter', sans-serif;
             -webkit-font-smoothing: antialiased;
         }
 
         h1, h2, h3 {
-            font-family: 'Playfair Display', serif; /* Toque de elegância executiva */
+            font-family: 'Playfair Display', serif;
             letter-spacing: 0.02em;
         }
 
         .glass-panel {
             background: var(--surface-1);
-            backdrop-filter: blur(10px);
             border: 1px solid var(--border-subtle);
-            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.2);
         }
 
-        .input-field {
-            background: rgba(0, 0, 0, 0.3);
+        .input-field, .select-field {
+            background: rgba(20, 20, 20, 1);
             border: 1px solid var(--border-subtle);
             color: white;
             transition: all 0.3s ease;
         }
-        .input-field:focus {
+        .input-field:focus, .select-field:focus {
             border-color: var(--accent);
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(40, 40, 40, 1);
             outline: none;
         }
 
@@ -72,13 +69,35 @@
         }
         @keyframes blink { 50% { opacity: 0; } }
         
-        /* New Style for Tactical Panel */
         .tactical-metric {
             border-left: 2px solid #333;
             padding-left: 1rem;
         }
         .tactical-metric.active {
             border-left-color: #fff;
+        }
+
+        .buy-limit-highlight {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .tax-deduction {
+            color: #fbbf24;
+            font-size: 0.75rem;
+        }
+
+        /* Timeline & Modal Styles */
+        .month-card {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .month-card.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
@@ -88,17 +107,16 @@
     <header class="flex justify-between items-end mb-10 border-b border-white/10 pb-6">
         <div>
             <div class="flex items-center gap-3">
-                <!-- Logo Atualizada -->
                 <img src="https://raw.githubusercontent.com/danfernandes12/g30-summit-dashboard/44186b90d876cbf1a86191c78bf3ff02c34299cd/image.png" 
                      alt="G30 Summit Dashboard Logo" 
                      class="h-12 object-contain" 
                      onerror="this.style.display='none'; this.parentElement.innerHTML += '<h1 class=\'text-3xl font-semibold tracking-wide text-white\'>KARMANN</h1>'">
             </div>
-            <p class="text-xs text-gray-500 uppercase tracking-[0.2em] mt-3 ml-1">Strategic Board & Forecasting</p>
+            <p class="text-xs text-gray-500 uppercase tracking-[0.2em] mt-3 ml-1">Campinas Strategic Board & Forecasting</p>
         </div>
         <div class="text-right flex flex-col items-end">
-            <span class="text-xs text-gray-500 uppercase tracking-wider mb-1">Financial Year</span>
-            <span class="text-lg font-mono text-white/90">FY-2025</span>
+            <span class="text-xs text-gray-500 uppercase tracking-wider mb-1">Regional Fiscal</span>
+            <span class="text-lg font-mono text-white/90">SP-INTERIOR</span>
         </div>
     </header>
 
@@ -124,10 +142,10 @@
                     </div>
 
                     <div>
-                        <label class="text-[10px] text-gray-500 uppercase tracking-widest block mb-2">Margem Contribuição</label>
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest block mb-2">Margem Líquida Alvo</label>
                         <div class="relative">
                             <span class="absolute right-3 top-2.5 text-gray-500 text-xs">%</span>
-                            <input type="number" id="marginPercent" value="27.3" step="0.1" class="input-field w-full py-2 pl-3 pr-8 text-sm rounded-sm font-mono" onchange="updateDashboard()">
+                            <input type="number" id="marginPercent" value="20" step="0.5" class="input-field w-full py-2 pl-3 pr-8 text-sm rounded-sm font-mono" onchange="updateDashboard()">
                         </div>
                     </div>
 
@@ -137,6 +155,16 @@
                             <span class="absolute left-3 top-2.5 text-gray-500 text-xs">R$</span>
                             <input type="number" id="tkm" value="120000" class="input-field w-full py-2 pl-8 pr-3 text-sm rounded-sm font-mono" onchange="updateDashboard()">
                         </div>
+                    </div>
+
+                    <!-- New: Regional Tax Setting -->
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest block mb-2">Impostos/Taxas (SP)</label>
+                        <div class="relative">
+                            <span class="absolute right-3 top-2.5 text-gray-500 text-xs">%</span>
+                            <input type="number" id="taxRate" value="4.5" step="0.1" class="input-field w-full py-2 pl-3 pr-8 text-sm rounded-sm font-mono" onchange="updateDashboard()">
+                        </div>
+                        <p class="text-[9px] text-gray-600 mt-1">ICMS SP (Red. Base) + Federais</p>
                     </div>
 
                     <div>
@@ -157,7 +185,7 @@
 
             <!-- AI G30 Module -->
             <div class="glass-panel p-1 rounded-lg bg-gradient-to-b from-white/10 to-transparent border-0">
-                <div class="bg-[#0a0a0a] p-5 rounded-[4px] h-full">
+                <div class="bg-[#0a0a0a] p-5 rounded-[4px] h-full border border-white/10">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="text-sm font-sans font-semibold uppercase tracking-widest flex items-center gap-2">
                             <i data-lucide="brain-circuit" class="w-4 h-4 text-purple-400"></i>
@@ -167,7 +195,7 @@
                     </div>
                     
                     <p class="text-xs text-gray-500 mb-6 leading-relaxed">
-                        Utilize a metodologia G30 para estruturar o plano tático de atingimento da meta de 1 Milhão.
+                        Utilize a metodologia G30 para estruturar o plano tático de atingimento da meta de 1 Milhão, considerando a legislação de Campinas.
                     </p>
 
                     <button onclick="runG30Analysis()" class="btn-ai w-full py-3 rounded-sm text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
@@ -225,8 +253,8 @@
                 </div>
             </div>
 
-            <!-- NEW: Tactical Growth Engine (Reverse Funnel) -->
-            <div class="glass-panel p-6 rounded-lg bg-gradient-to-r from-[#0a0a0a] to-[#111]">
+            <!-- Tactical Growth Engine -->
+            <div class="glass-panel p-6 rounded-lg bg-[#0a0a0a] border border-white/10">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                     <div>
                         <h3 class="text-lg text-white flex items-center gap-2">
@@ -293,25 +321,42 @@
                     </div>
                 </div>
 
-                <!-- Strategic DRE -->
+                <!-- Strategic DRE (Unit Economics) -->
                 <div class="glass-panel p-6 rounded-lg lg:col-span-1">
                     <div class="mb-6">
-                        <h3 class="text-lg text-white">Unit Economics</h3>
+                        <h3 class="text-lg text-white">Unit Economics (SP)</h3>
                         <p class="text-xs text-gray-500 mt-1">Estrutura de P&L por Veículo</p>
                     </div>
                     
                     <div class="space-y-4 font-mono text-sm">
                         <div class="flex justify-between items-center pb-2 border-b border-white/5">
-                            <span class="text-gray-400">Preço Venda</span>
+                            <span class="text-gray-400">Preço Venda (TKM)</span>
                             <span class="text-white" id="dreUnitTkm">R$ 120.000</span>
                         </div>
-                        <div class="flex justify-between items-center pb-2 border-b border-white/5">
-                            <span class="text-gray-500">(-) Custo/Imposto</span>
-                            <span class="text-gray-500" id="dreUnitCost">- R$ 87.240</span>
+
+                        <!-- Deduções Fiscais SP -->
+                        <div class="space-y-1 pb-2 border-b border-white/5">
+                            <div class="flex justify-between items-center">
+                                <span class="tax-deduction text-gray-500">(-) Impostos (ICMS SP/Fed)</span>
+                                <span class="tax-deduction text-red-300" id="dreTaxes">R$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="tax-deduction text-gray-500">(-) Custos Campinas (Laudos/Transf)</span>
+                                <span class="tax-deduction text-red-300" id="dreLocalCosts">R$ 0</span>
+                            </div>
                         </div>
-                        <div class="flex justify-between items-center py-2 bg-white/5 px-2 rounded">
-                            <span class="text-white font-semibold">Margem Contrib.</span>
-                            <span class="text-green-400" id="dreUnitMargin">R$ 32.760</span>
+                        
+                        <div class="flex justify-between items-center pb-2 border-b border-white/5 bg-red-900/10 p-2 rounded">
+                            <div class="flex flex-col">
+                                <span class="text-xs text-gray-400 uppercase tracking-wide">Teto Compra (Target)</span>
+                                <span class="text-[10px] text-gray-500">Max Custo p/ Margem 20%</span>
+                            </div>
+                            <span class="buy-limit-highlight" id="drePurchaseLimit">R$ 0</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-2 bg-white/5 px-2 rounded mt-2">
+                            <span class="text-white font-semibold">Margem Bruta</span>
+                            <span class="text-green-400" id="dreUnitMargin">R$ 24.000</span>
                         </div>
                         
                         <div class="mt-8 pt-4 border-t border-white/10">
@@ -345,26 +390,27 @@
     </div>
 
     <!-- G30 Modal Overlay -->
-    <div id="g30Modal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-[#111] border border-white/10 rounded-lg max-w-2xl w-full shadow-2xl overflow-hidden">
-            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-white/5">
+    <div id="g30Modal" class="fixed inset-0 bg-black/95 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-[#050505] border border-white/10 rounded-lg max-w-2xl w-full shadow-2xl overflow-hidden h-[85vh] flex flex-col">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-white/5 shrink-0">
                 <div class="flex items-center gap-3">
                     <i data-lucide="brain-circuit" class="w-5 h-5 text-white"></i>
-                    <h3 class="font-serif text-xl text-white">Relatório Estratégico G30</h3>
+                    <h3 class="font-serif text-xl text-white">Plano Tático G30 - Roadmap Interativo</h3>
                 </div>
                 <button onclick="closeG30()" class="text-gray-400 hover:text-white">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-8 max-h-[70vh] overflow-y-auto">
-                <div id="g30Content" class="space-y-8 font-light text-gray-300">
-                    <!-- Dynamic Content will be injected here -->
-                    <div class="flex items-center justify-center py-10">
+            
+            <div class="p-0 overflow-y-auto flex-grow custom-scrollbar">
+                <div id="g30Content" class="font-light text-gray-300">
+                    <div class="flex items-center justify-center py-20">
                         <span class="animate-pulse text-sm uppercase tracking-widest">Processando Inteligência...</span>
                     </div>
                 </div>
             </div>
-            <div class="p-4 border-t border-white/10 bg-black flex justify-end">
+
+            <div class="p-4 border-t border-white/10 bg-black flex justify-end shrink-0">
                 <button onclick="closeG30()" class="px-6 py-2 bg-white text-black text-xs font-bold uppercase tracking-widest rounded-sm hover:bg-gray-200">
                     Fechar Relatório
                 </button>
@@ -379,16 +425,12 @@
 
     <script>
         lucide.createIcons();
-
-        // High-end Chart styling
         Chart.defaults.color = '#52525b';
         Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
         Chart.defaults.font.family = 'Inter';
 
         let arimaChartInstance = null;
         let financialChartInstance = null;
-
-        // Seasonality Factors (Automotive Brazil proxy)
         const seasonalityFactors = [0.85, 0.88, 1.0, 0.95, 1.05, 1.0, 0.95, 1.1, 1.05, 1.1, 1.25, 1.4];
 
         const formatBRL = (value) => {
@@ -403,92 +445,101 @@
             const fixedCost = parseFloat(document.getElementById('fixedCost').value) || 0;
             const tkm = parseFloat(document.getElementById('tkm').value) || 0;
             const targetProfit = parseFloat(document.getElementById('targetProfit').value) || 0;
-            const marginPercent = parseFloat(document.getElementById('marginPercent').value) || 27.3;
+            const marginPercent = parseFloat(document.getElementById('marginPercent').value) || 20; 
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 4.5;
+            
             const marginDecimal = marginPercent / 100;
+            const taxDecimal = taxRate / 100;
+            const localCostDecimal = 0.015; // 1.5% for local costs (Laudo/Transfer in Campinas)
+
+            // Calculation Logic:
+            // Price = 100%
+            // (-) Taxes (SP)
+            // (-) Local Costs
+            // (-) Margin Target
+            // = Purchase Price Limit (Custo Maximo do Carro)
+
+            // But for revenue needed calculation:
+            // NetProfit = (Revenue * MarginDecimal) - FixedCost
+            // Note: In this simplified model, 'MarginDecimal' acts as Gross Profit after car cost AND taxes/local costs.
+            // If the user inputs 20% margin, that is what is left to pay Fixed Costs + Profit.
 
             const targetMonthlyProfit = targetProfit / 12;
             const monthlyRevenueNeeded = (targetMonthlyProfit + fixedCost) / marginDecimal;
             const carsNeededPerMonthAvg = monthlyRevenueNeeded / tkm;
             const breakEvenCars = fixedCost / (tkm * marginDecimal);
 
-            return { fixedCost, tkm, targetProfit, marginDecimal, carsNeededPerMonthAvg, breakEvenCars, monthlyRevenueNeeded };
+            return { 
+                fixedCost, tkm, targetProfit, marginDecimal, 
+                taxDecimal, localCostDecimal,
+                carsNeededPerMonthAvg, breakEvenCars, monthlyRevenueNeeded 
+            };
         }
 
         function calculateTacticalGrowth(carsNeeded) {
             const conversionRate = parseFloat(document.getElementById('conversionRate').value) || 3.5;
             const cpl = parseFloat(document.getElementById('cpl').value) || 45;
             const tkm = parseFloat(document.getElementById('tkm').value) || 120000;
-            
-            // Leads needed = Cars / (Conversion Rate / 100)
             const leadsNeeded = Math.ceil(carsNeeded / (conversionRate / 100));
             const budgetNeeded = leadsNeeded * cpl;
             const revenuePotential = carsNeeded * tkm;
-            
-            // ROAS = Revenue / Ad Spend
             const roas = budgetNeeded > 0 ? (revenuePotential / budgetNeeded).toFixed(1) : 0;
-
             return { leadsNeeded, budgetNeeded, roas, conversionRate, cpl };
         }
 
         function generateSeasonalProjection(avgCars) {
             let history = [];
             let projection = [];
-            
             for(let i=0; i<12; i++) {
                 let base = avgCars * 0.5; 
                 let noise = (Math.random() * 1.5) - 0.75;
                 history.push(Math.max(0, Math.round(base + noise)));
             }
-
             let currentBase = history[history.length - 1];
             let growthStep = (avgCars - currentBase) / 4; 
-
             for(let i=0; i<12; i++) {
-                if (currentBase < avgCars * 1.1) { 
-                    currentBase += growthStep;
-                }
-                
+                if (currentBase < avgCars * 1.1) { currentBase += growthStep; }
                 let seasonalFactor = seasonalityFactors[i % 12];
                 let val = currentBase * seasonalFactor;
                 let noise = (Math.random() * 0.5) - 0.25;
-                
                 projection.push(Math.max(0, Math.round(val + noise)));
             }
-            
             return { history, projection };
         }
 
         function updateDashboard() {
             const metrics = calculateMetrics();
-            
-            // Main KPIs
             const roundedCars = Math.ceil(metrics.carsNeededPerMonthAvg);
+            
             document.getElementById('kpiCars').innerText = roundedCars;
             document.getElementById('kpiMonthlyRevenue').innerText = formatBRL(metrics.monthlyRevenueNeeded);
             document.getElementById('kpiBreakEven').innerText = Math.ceil(metrics.breakEvenCars);
             document.getElementById('displayTkm').innerText = (metrics.tkm / 1000) + 'k';
 
-            // New: Tactical Growth Engine Update
             const tactical = calculateTacticalGrowth(metrics.carsNeededPerMonthAvg);
             document.getElementById('funnelSales').innerText = roundedCars;
             document.getElementById('funnelLeads').innerText = tactical.leadsNeeded;
             document.getElementById('funnelBudget').innerText = formatBRL(tactical.budgetNeeded);
             document.getElementById('funnelRoi').innerText = tactical.roas + 'x';
 
-            // Unit Economics
-            document.getElementById('dreUnitTkm').innerText = formatBRL(metrics.tkm);
-            const unitMargin = metrics.tkm * metrics.marginDecimal;
-            const unitCost = metrics.tkm - unitMargin;
-            document.getElementById('dreUnitCost').innerText = "- " + formatBRL(unitCost);
-            document.getElementById('dreUnitMargin').innerText = formatBRL(unitMargin);
-
-            // Chart Data Generation
-            const { history, projection } = generateSeasonalProjection(metrics.carsNeededPerMonthAvg);
+            // Unit Economics Update (With SP Taxes)
+            const taxesValue = metrics.tkm * metrics.taxDecimal;
+            const localCostsValue = metrics.tkm * metrics.localCostDecimal;
+            const targetMarginValue = metrics.tkm * metrics.marginDecimal;
             
+            // Purchase Limit = TKM - Taxes - LocalCosts - TargetMargin
+            const maxPurchasePrice = metrics.tkm - taxesValue - localCostsValue - targetMarginValue;
+
+            document.getElementById('dreUnitTkm').innerText = formatBRL(metrics.tkm);
+            document.getElementById('dreTaxes').innerText = "- " + formatBRL(taxesValue);
+            document.getElementById('dreLocalCosts').innerText = "- " + formatBRL(localCostsValue);
+            document.getElementById('drePurchaseLimit').innerText = formatBRL(maxPurchasePrice);
+            document.getElementById('dreUnitMargin').innerText = formatBRL(targetMarginValue);
+
+            const { history, projection } = generateSeasonalProjection(metrics.carsNeededPerMonthAvg);
             const historyLabels = Array.from({length: 12}, (_, i) => `Mês -${12-i}`);
             const projectionLabels = Array.from({length: 12}, (_, i) => `Mês +${i+1}`);
             const allLabels = [...historyLabels, ...projectionLabels];
-
             const historyPlot = [...history, ...Array(12).fill(null)];
             const projectionPlot = Array(11).fill(null);
             projectionPlot.push(history[history.length - 1]); 
@@ -496,7 +547,6 @@
 
             let accumulatedCash = 0;
             let cashFlowData = [];
-            
             projection.forEach(units => {
                 let revenue = units * metrics.tkm;
                 let grossMargin = revenue * metrics.marginDecimal;
@@ -504,7 +554,6 @@
                 accumulatedCash += netProfit;
                 cashFlowData.push(accumulatedCash);
             });
-
             let progress = Math.min(100, Math.max(0, (accumulatedCash / metrics.targetProfit) * 100));
             document.getElementById('progressBar').style.width = `${progress}%`;
 
@@ -512,10 +561,8 @@
         }
 
         function renderCharts(labels, historyData, projectionData, finLabels, finData, target) {
-            // ARIMA CHART
             const ctx1 = document.getElementById('arimaChart').getContext('2d');
             if (arimaChartInstance) arimaChartInstance.destroy();
-
             let gradient = ctx1.createLinearGradient(0, 0, 0, 400);
             gradient.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
             gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
@@ -525,94 +572,46 @@
                 data: {
                     labels: labels,
                     datasets: [
-                        {
-                            label: 'Performance Histórica',
-                            data: historyData,
-                            borderColor: '#444',
-                            borderWidth: 2,
-                            tension: 0.4,
-                            pointRadius: 0
-                        },
-                        {
-                            label: 'Projeção Estratégica',
-                            data: projectionData,
-                            borderColor: '#fff',
-                            backgroundColor: gradient,
-                            borderWidth: 2,
-                            tension: 0.4,
-                            fill: true,
-                            pointBackgroundColor: '#000',
-                            pointBorderColor: '#fff',
-                            pointRadius: 4
-                        }
+                        { label: 'Histórico', data: historyData, borderColor: '#444', borderWidth: 2, tension: 0.4, pointRadius: 0 },
+                        { label: 'Projeção', data: projectionData, borderColor: '#fff', backgroundColor: gradient, borderWidth: 2, tension: 0.4, fill: true, pointBackgroundColor: '#000', pointBorderColor: '#fff', pointRadius: 4 }
                     ]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { 
-                        legend: { display: false },
-                        tooltip: {
-                            mode: 'index',
-                            intersect: false,
-                            backgroundColor: 'rgba(0,0,0,0.8)',
-                            titleColor: '#fff',
-                            bodyFont: { family: 'Inter' },
-                            padding: 10,
-                            displayColors: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: '#666' }
-                        },
-                        x: { display: false }
-                    }
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } }, x: { display: false } }
                 }
             });
 
-            // FINANCIAL CHART
             const ctx2 = document.getElementById('financialChart').getContext('2d');
             if (financialChartInstance) financialChartInstance.destroy();
-
             financialChartInstance = new Chart(ctx2, {
                 type: 'bar',
                 data: {
                     labels: finLabels,
-                    datasets: [{
-                        label: 'Acumulado',
-                        data: finData,
-                        backgroundColor: (c) => c.raw >= 0 ? '#fff' : '#333',
-                        borderRadius: 2,
-                        barThickness: 20
-                    }]
+                    datasets: [{ label: 'Acumulado', data: finData, backgroundColor: (c) => c.raw >= 0 ? '#fff' : '#333', borderRadius: 2, barThickness: 20 }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: {
-                        y: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { 
-                                callback: (v) => 'R$ ' + (v/1000) + 'k',
-                                color: '#666'
-                            }
-                        },
-                        x: { display: false }
-                    }
+                    scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: (v) => 'R$ ' + (v/1000) + 'k', color: '#666' } }, x: { display: false } }
                 }
             });
         }
 
-        // --- G30 AI LOGIC ---
+        // --- NEW G30 LOGIC WITH SELECTOR ---
         function runG30Analysis() {
             const metrics = calculateMetrics();
             const tactical = calculateTacticalGrowth(metrics.carsNeededPerMonthAvg);
             const modal = document.getElementById('g30Modal');
             const content = document.getElementById('g30Content');
             
+            // Recalculate max purchase inside G30 logic for display
+            const taxesValue = metrics.tkm * metrics.taxDecimal;
+            const localCostsValue = metrics.tkm * metrics.localCostDecimal;
+            const targetMarginValue = metrics.tkm * metrics.marginDecimal;
+            const maxPurchase = metrics.tkm - taxesValue - localCostsValue - targetMarginValue;
+
             modal.classList.remove('hidden');
             content.innerHTML = `<div class="flex flex-col items-center justify-center py-20 gap-4">
                 <i data-lucide="loader-2" class="w-8 h-8 text-white animate-spin"></i>
@@ -621,65 +620,87 @@
             lucide.createIcons();
 
             setTimeout(() => {
-                const html = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div class="space-y-6">
-                            <div>
-                                <h4 class="text-white font-serif text-lg mb-2 border-b border-white/20 pb-1">1. Meta (Goal)</h4>
-                                <p class="text-sm leading-relaxed">
-                                    Para atingir o lucro líquido de <strong class="text-white">R$ 1.0M</strong>, sua operação necessita gerar uma Receita Bruta acumulada de <strong class="text-white">${formatBRL(metrics.monthlyRevenueNeeded * 12)}</strong>.
-                                    <br><br>
-                                    O volume alvo médio é de <strong class="text-white">${Math.ceil(metrics.carsNeededPerMonthAvg)} carros/mês</strong> com ticket de ${formatBRL(metrics.tkm)}.
-                                </p>
-                            </div>
-                            
-                            <div>
-                                <h4 class="text-white font-serif text-lg mb-2 border-b border-white/20 pb-1">2. Plano (Plan)</h4>
-                                <ul class="list-disc pl-4 space-y-2 text-sm">
-                                    <li><strong>Motor de Aquisição:</strong> Para vender ${Math.ceil(metrics.carsNeededPerMonthAvg)} carros, com conv. de ${tactical.conversionRate}%, você precisa de <strong>${tactical.leadsNeeded} leads/mês</strong>.</li>
-                                    <li><strong>Orçamento de Mídia:</strong> Investimento mandatório de <strong>${formatBRL(tactical.budgetNeeded)}</strong> em tráfego (Google/Meta).</li>
-                                    <li><strong>Mix de Produto:</strong> Focar 70% do estoque em veículos de giro rápido (R$ 90k-110k) para compensar a sazonalidade negativa do Q1.</li>
-                                </ul>
-                            </div>
-                        </div>
+                // Conteúdo Mensal
+                const monthlyData = [
+                    { id: 1, title: "Mês 1: Arrumar a Casa", text: `Implementar Tabela de Preço Máximo (${formatBRL(maxPurchase)}) para avaliadores considerando custos de Campinas. Contratar tráfego (Budget: ${formatBRL(tactical.budgetNeeded)}).` },
+                    { id: 2, title: "Mês 2: Validação de Canal", text: `Atingir o Break-Even (${Math.ceil(metrics.breakEvenCars)} carros). Otimizar campanhas para reduzir CPL abaixo de R$ ${tactical.cpl}. Verificar Laudos Cautelares para evitar custos extras.` },
+                    { id: 3, title: "Mês 3: Tração Inicial", text: `Primeiro mês de lucro real. Meta: vender ${Math.ceil(metrics.carsNeededPerMonthAvg)} carros. Iniciar contato com base antiga (CRM).` },
+                    { id: 4, title: "Mês 4: Aceleração (Q2)", text: `Revisar mix de estoque. Aumentar ticket médio em 5% sem perder margem de 20%. Escalar campanhas vencedoras.` },
+                    { id: 5, title: "Mês 5: Expansão de Equipe", text: `Avaliar contratação de mais um vendedor se conversão de leads estiver abaixo de ${tactical.conversionRate}%. Treinamento de objeções.` },
+                    { id: 6, title: "Mês 6: Checkpoint Semestral", text: `Análise profunda de P&L. Se acumulado estiver abaixo de 40% da meta, realizar feirão agressivo para girar estoque > 60 dias.` },
+                    { id: 7, title: "Mês 7: Início Q3", text: `Preparação para segundo semestre. Renegociar taxas com bancos para facilitar aprovação de crédito.` },
+                    { id: 8, title: "Mês 8: Maximização", text: `Focar em produtos de nicho com margem superior a 25%. Aumentar investimento em Remarketing.` },
+                    { id: 9, title: "Mês 9: Preparação Safra", text: `Começar a estocar SUV/Sedan para final de ano. Compras estratégicas aproveitando baixa do mercado.` },
+                    { id: 10, title: "Mês 10: Alta Temporada", text: `Aceleração total. Budget de MKT +30%. Foco em leads de alta intenção (Fundo de funil).` },
+                    { id: 11, title: "Mês 11: Black November", text: `Aproveitar pico de final de ano. Volume deve subir 30%. Liquidação total de estoque antigo.` },
+                    { id: 12, title: "Mês 12: Consolidação", text: `Fechamento de caixa e DRE anual. Planejamento FY-2026. Distribuição de lucro.` }
+                ];
 
-                        <div class="space-y-6">
-                            <div>
-                                <h4 class="text-white font-serif text-lg mb-2 border-b border-white/20 pb-1">3. Implementação (Action)</h4>
-                                <div class="bg-white/5 p-3 rounded border-l-2 border-white">
-                                    <p class="text-xs font-mono uppercase text-gray-400 mb-1">Ação Imediata (Traffic)</p>
-                                    <p class="text-sm">Contratar gestor de tráfego ou agência com meta de CPL abaixo de R$ ${tactical.cpl}.</p>
-                                </div>
-                                <div class="bg-white/5 p-3 rounded border-l-2 border-gray-600 mt-2">
-                                    <p class="text-xs font-mono uppercase text-gray-400 mb-1">Estratégia Sazonal</p>
-                                    <p class="text-sm">Preparar estoque em Outubro para absorver o pico de demanda de final de ano (Fator 1.4x).</p>
-                                </div>
+                let selectOptions = monthlyData.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+                
+                let detailDivs = monthlyData.map(m => `
+                    <div id="month-card-${m.id}" class="month-card ${m.id === 1 ? 'active' : ''} glass-panel p-8 rounded-lg border border-white/10 mt-6">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-white/10 p-3 rounded-full text-white">
+                                <i data-lucide="calendar-check" class="w-6 h-6"></i>
                             </div>
-
                             <div>
-                                <h4 class="text-white font-serif text-lg mb-2 border-b border-white/20 pb-1">4. Controle (Check)</h4>
-                                <p class="text-sm mb-2">KPIs de Vigilância:</p>
-                                <div class="grid grid-cols-2 gap-2 text-xs">
-                                    <div class="bg-black p-2 rounded text-center border border-white/10">
-                                        <span class="block text-gray-500">Break-Even</span>
-                                        <span class="text-white text-sm font-bold">${Math.ceil(metrics.breakEvenCars)} un.</span>
-                                    </div>
-                                    <div class="bg-black p-2 rounded text-center border border-white/10">
-                                        <span class="block text-gray-500">Custo p/ Lead</span>
-                                        <span class="text-white text-sm font-bold">Max R$ ${tactical.cpl}</span>
-                                    </div>
+                                <h3 class="text-xl font-serif text-white mb-2">${m.title}</h3>
+                                <p class="text-gray-300 leading-relaxed text-sm">${m.text}</p>
+                                <div class="mt-6 flex gap-4">
+                                    <span class="text-xs uppercase tracking-widest text-gray-500 border border-gray-700 px-3 py-1 rounded">Meta: ${Math.ceil(metrics.carsNeededPerMonthAvg)} Carros</span>
+                                    <span class="text-xs uppercase tracking-widest text-gray-500 border border-gray-700 px-3 py-1 rounded">Margin Check: 20%</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-8 p-4 bg-green-900/20 border border-green-500/20 rounded text-center">
-                        <p class="text-green-400 text-sm font-semibold">Conselho do Algoritmo</p>
-                        <p class="text-xs text-green-300 mt-1">"Seu ROAS estimado é ${tactical.roas}x. Qualquer valor acima de 15x indica que você pode escalar o orçamento agressivamente."</p>
+                `).join('');
+
+                const html = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 p-8 h-full">
+                        <!-- Coluna 1: Estratégia Macro -->
+                        <div class="space-y-8">
+                            <div>
+                                <h4 class="text-white font-serif text-xl mb-4 border-b border-white/20 pb-2">1. Diagnóstico e Meta</h4>
+                                <div class="bg-white/5 p-4 rounded border border-white/10">
+                                    <p class="text-sm mb-3">O objetivo de acumular <strong>R$ 1.0M</strong> em SP exige disciplina férrea na compra.</p>
+                                    <ul class="space-y-2 text-sm text-gray-400">
+                                        <li class="flex items-center gap-2"><i class="w-1 h-1 bg-white rounded-full"></i> <span>Teto Compra: <strong class="text-white">${formatBRL(maxPurchase)}</strong> (Desc. Impostos SP)</span></li>
+                                        <li class="flex items-center gap-2"><i class="w-1 h-1 bg-white rounded-full"></i> <span>Volume Médio: <strong class="text-white">${Math.ceil(metrics.carsNeededPerMonthAvg)} carros/mês</strong></span></li>
+                                        <li class="flex items-center gap-2"><i class="w-1 h-1 bg-white rounded-full"></i> <span>Leads Necessários: <strong class="text-white">${tactical.leadsNeeded}/mês</strong></span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="bg-[#111] p-4 border border-white/10 text-center rounded">
+                                <p class="text-green-400 text-sm font-semibold">Insight G30</p>
+                                <p class="text-xs text-green-300 mt-1">"Atenção aos custos de Laudo Cautelar e Transferência em Campinas. Eles corroem cerca de 1.5% do VGV se não repassados."</p>
+                            </div>
+                        </div>
+
+                        <!-- Coluna 2: Roadmap Interativo -->
+                        <div class="flex flex-col h-full">
+                            <h4 class="text-white font-serif text-xl mb-4 border-b border-white/20 pb-2">2. Roadmap Tático (Seleção)</h4>
+                            
+                            <label class="text-[10px] text-gray-500 uppercase tracking-widest mb-2">Selecione o Mês para Detalhes:</label>
+                            <select id="monthSelector" class="select-field w-full py-3 px-4 rounded text-sm text-white mb-2" onchange="switchMonth(this.value)">
+                                ${selectOptions}
+                            </select>
+
+                            <div id="monthDetailsContainer" class="flex-grow">
+                                ${detailDivs}
+                            </div>
+                        </div>
                     </div>
                 `;
                 content.innerHTML = html;
                 lucide.createIcons();
-            }, 1500);
+            }, 1000);
+        }
+
+        // Global function to handle month switching
+        window.switchMonth = function(id) {
+            document.querySelectorAll('.month-card').forEach(el => el.classList.remove('active'));
+            document.getElementById(`month-card-${id}`).classList.add('active');
         }
 
         function closeG30() {
